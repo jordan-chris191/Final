@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use App\Repository\ProductRepository;
 use Doctrine\ORM\Mapping as ORM;
+use App\Entity\Category;
+use App\Entity\User;
 
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
 class Product
@@ -25,7 +27,6 @@ class Product
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $image = null; // filename only
 
-    // Allow BOTH STAFF and ADMIN to own/create products
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $createdBy = null;
@@ -36,10 +37,17 @@ class Product
     #[ORM\Column(type: 'datetime', nullable: true)]
     private ?\DateTimeInterface $updatedAt = null;
 
+    // Re-add this for category
+    #[ORM\ManyToOne(targetEntity: Category::class)]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Category $category = null;
+
     public function __construct()
     {
         $this->createdAt = new \DateTime();
     }
+
+    // ---------- getters and setters ----------
 
     public function getId(): ?int
     {
@@ -120,6 +128,17 @@ class Product
     public function setUpdatedAt(?\DateTimeInterface $updatedAt): static
     {
         $this->updatedAt = $updatedAt;
+        return $this;
+    }
+
+    public function getCategory(): ?Category
+    {
+        return $this->category;
+    }
+
+    public function setCategory(?Category $category): static
+    {
+        $this->category = $category;
         return $this;
     }
 }

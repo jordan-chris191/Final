@@ -10,12 +10,16 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/activity/log')]
-#[IsGranted('ROLE_ADMIN')]
 class ActivityLogController extends AbstractController
 {
     #[Route('', name: 'app_activity_log')]
     public function index(Request $request, ActivityLogRepository $repo): Response
     {
+        
+         if ($this->isGranted('ROLE_STAFF') && !$this->isGranted('ROLE_ADMIN')) {
+            $this->addFlash('error', 'You do not have access to the admin dashboard.');
+            return $this->redirectToRoute('app_product_index');
+        }
 
         $username = $request->query->get('user');
         $action = $request->query->get('action');
@@ -42,7 +46,7 @@ class ActivityLogController extends AbstractController
         if (!$log) {
             throw $this->createNotFoundException('Log entry not found.');
         }
-
+ 
         return $this->render('activity_log/show.html.twig', [
             'log' => $log,
         ]);

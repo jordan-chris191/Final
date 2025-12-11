@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Product;
 use App\Form\ProductType;
+use App\Repository\CategoryRepository;
 use App\Repository\ProductRepository;
 use App\Service\ActivityLogger;
 use Doctrine\ORM\EntityManagerInterface;
@@ -26,42 +27,53 @@ final class ProductController extends AbstractController
         $this->imageDirectory = $imageDirectory;
     }
 
-    #[Route(name: 'app_product_index', methods: ['GET'])]
-    public function index(Request $request, ProductRepository $productRepository): Response
-    {
-        $search = $request->query->get('search');
-        $minPrice = $request->query->get('min_price');
-        $maxPrice = $request->query->get('max_price');
+        #[Route(name: 'app_product_index', methods: ['GET'])]
+        public function index(Request $request, ProductRepository $productRepository, CategoryRepository $categoryRepository): Response
+        {
+            $search = $request->query->get('search');
+            $minPrice = $request->query->get('min_price');
+            $maxPrice = $request->query->get('max_price');
+            $categoryId = $request->query->get('category');
 
-        $qb = $productRepository->createQueryBuilder('p');
+            // Fetch all categories for the dropdown
+            $categories = $categoryRepository->findAll();
 
-        // Optional: staff sees only own products for edit/delete
-        if ($this->isGranted('ROLE_STAFF')) {
-            $qb->andWhere('p.createdBy = :user')
-               ->setParameter('user', $this->getUser());
+            $qb = $productRepository->createQueryBuilder('p');
+
+            // Restrict staff to own products
+            if ($this->isGranted('ROLE_STAFF')) {
+                $qb->andWhere('p.createdBy = :user')
+                ->setParameter('user', $this->getUser());
+            }
+
+            if ($search) {
+                $qb->andWhere('p.name LIKE :search OR p.description LIKE :search')
+                ->setParameter('search', '%'.$search.'%');
+            }
+
+            if ($minPrice !== null && $minPrice !== '') {
+                $qb->andWhere('p.price >= :minPrice')
+                ->setParameter('minPrice', $minPrice);
+            }
+
+            if ($maxPrice !== null && $maxPrice !== '') {
+                $qb->andWhere('p.price <= :maxPrice')
+                ->setParameter('maxPrice', $maxPrice);
+            }
+
+            if ($categoryId) {
+                $qb->andWhere('p.category = :category')
+                ->setParameter('category', $categoryId);
+            }
+
+            $products = $qb->getQuery()->getResult();
+
+            return $this->render('product/index.html.twig', [
+                'products' => $products,
+                'categories' => $categories, // pass categories to Twig
+            ]);
         }
 
-        if ($search) {
-            $qb->andWhere('p.name LIKE :search OR p.description LIKE :search')
-               ->setParameter('search', '%'.$search.'%');
-        }
-
-        if ($minPrice !== null && $minPrice !== '') {
-            $qb->andWhere('p.price >= :minPrice')
-               ->setParameter('minPrice', $minPrice);
-        }
-
-        if ($maxPrice !== null && $maxPrice !== '') {
-            $qb->andWhere('p.price <= :maxPrice')
-               ->setParameter('maxPrice', $maxPrice);
-        }
-
-        $products = $qb->getQuery()->getResult();
-
-        return $this->render('product/index.html.twig', [
-            'products' => $products,
-        ]);
-    }
 
     #[Route('/new', name: 'app_product_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $em, SluggerInterface $slugger): Response

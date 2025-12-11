@@ -10,7 +10,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Annotation\Route;
 
 #[Route('/category')]
 final class CategoryController extends AbstractController
@@ -22,9 +22,23 @@ final class CategoryController extends AbstractController
         $this->logger = $logger;
     }
 
+    private function denyStaff(): ?Response
+    {
+        $user = $this->getUser();
+        if ($user && in_array('ROLE_STAFF', $user->getRoles()) && !in_array('ROLE_ADMIN', $user->getRoles())) {
+            $this->addFlash('error', 'You do not have access to the category management.');
+            return $this->redirectToRoute('app_product_index');
+        }
+        return null;
+    }
+
     #[Route(name: 'app_category_index', methods: ['GET'])]
     public function index(CategoryRepository $categoryRepository): Response
     {
+        if ($resp = $this->denyStaff()) {
+            return $resp;
+        }
+
         return $this->render('category/index.html.twig', [
             'categories' => $categoryRepository->findAll(),
         ]);
@@ -33,15 +47,19 @@ final class CategoryController extends AbstractController
     #[Route('/new', name: 'app_category_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
+        if ($resp = $this->denyStaff()) {
+            return $resp;
+        }
+
         $category = new Category();
         $form = $this->createForm(CategoryType::class, $category);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $category->setCreatedBy($this->getUser());
             $entityManager->persist($category);
             $entityManager->flush();
 
-            // Log activity
             $this->logger->log('Create', 'Category created: '.$category->getName().' (ID: '.$category->getId().')');
 
             return $this->redirectToRoute('app_category_index', [], Response::HTTP_SEE_OTHER);
@@ -53,24 +71,18 @@ final class CategoryController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_category_show', methods: ['GET'])]
-    public function show(Category $category): Response
-    {
-        return $this->render('category/show.html.twig', [
-            'category' => $category,
-        ]);
-    }
-
     #[Route('/{id}/edit', name: 'app_category_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Category $category, EntityManagerInterface $entityManager): Response
     {
+        if ($resp = $this->denyStaff()) {
+            return $resp;
+        }
+
         $form = $this->createForm(CategoryType::class, $category);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->flush();
-
-            // Log activity
             $this->logger->log('Update', 'Category updated: '.$category->getName().' (ID: '.$category->getId().')');
 
             return $this->redirectToRoute('app_category_index', [], Response::HTTP_SEE_OTHER);
@@ -85,11 +97,14 @@ final class CategoryController extends AbstractController
     #[Route('/{id}', name: 'app_category_delete', methods: ['POST'])]
     public function delete(Request $request, Category $category, EntityManagerInterface $entityManager): Response
     {
+        if ($resp = $this->denyStaff()) {
+            return $resp;
+        }
+
         if ($this->isCsrfTokenValid('delete'.$category->getId(), $request->request->get('_token'))) {
             $entityManager->remove($category);
             $entityManager->flush();
 
-            // Log activity
             $this->logger->log('Delete', 'Category deleted: '.$category->getName().' (ID: '.$category->getId().')');
         }
 

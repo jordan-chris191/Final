@@ -26,7 +26,10 @@ final class ChangeAdminPasswordController extends AbstractController
         if (!$user) {
             throw $this->createAccessDeniedException('You must be logged in.');
         }
-
+        if ($this->isGranted('ROLE_STAFF') && !$this->isGranted('ROLE_ADMIN')) {
+            $this->addFlash('error', 'You do not have access to the admin dashboard.');
+            return $this->redirectToRoute('app_product_index');
+        }
         $form = $this->createForm(ChangePasswordType::class);
         $form->handleRequest($request);
 

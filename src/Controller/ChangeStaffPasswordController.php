@@ -26,7 +26,9 @@ final class ChangeStaffPasswordController extends AbstractController
         if (!$user) {
             throw $this->createAccessDeniedException('You must be logged in.');
         }
-
+        if ($this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_STAFF')) {
+            return $this->redirectToRoute('app_product_index');
+        }
         $form = $this->createForm(ChangePasswordType::class);
         $form->handleRequest($request);
 

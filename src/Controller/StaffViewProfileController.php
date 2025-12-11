@@ -13,6 +13,9 @@ final class StaffViewProfileController extends AbstractController
     #[Route('/staff/view/profile', name: 'app_staff_view_profile')]
     public function index(): Response
     {
+        if ($this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_STAFF')) {
+            return $this->redirectToRoute('app_product_index');
+        }
         return $this->render('staff_view_profile/index.html.twig', [
             'controller_name' => 'StaffViewProfileController',
         ]);
