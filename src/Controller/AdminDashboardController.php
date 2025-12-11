@@ -5,10 +5,12 @@ namespace App\Controller;
 use App\Repository\ActivityLogRepository;
 use App\Repository\UserRepository;
 use App\Repository\ProductRepository;
+use App\Repository\CategoryRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Routing\Attribute\Route;
+
 
 #[IsGranted('ROLE_ADMIN')]
 final class AdminDashboardController extends AbstractController
@@ -17,7 +19,8 @@ final class AdminDashboardController extends AbstractController
     public function index(
         UserRepository $userRepository,
         ProductRepository $productRepository,
-        ActivityLogRepository $activityLogRepository
+        ActivityLogRepository $activityLogRepository,
+        CategoryRepository $categoryRepository
     ): Response {
         $totalUsers = $userRepository->count([]);
 
@@ -29,7 +32,7 @@ final class AdminDashboardController extends AbstractController
             ->getSingleScalarResult();
 
         $totalProducts = $productRepository->count([]);
-
+        $totalCategory = $categoryRepository->count([]);
          $recentLogs = $activityLogRepository->findBy(
             [],
             ['createdAt' => 'DESC'],
@@ -39,6 +42,7 @@ final class AdminDashboardController extends AbstractController
             'totalUsers'    => $totalUsers,
             'totalStaff'    => $totalStaff,
             'totalProducts' => $totalProducts,
+            'totalCategory' => $totalCategory,
             'recentLogs' => $recentLogs
         ]);
     }
