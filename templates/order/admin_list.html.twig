@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+{% import 'macros/datatables.html.twig' as dt %}
+
+{% block title %}All Orders{% endblock %}
+{% block admin_page_title %}All Orders{% endblock %}
+{% block admin_content %}
+
+<table id="orderTable" class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Created At</th>
+            <th>Status</th>
+            <th>Total</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% if orders is not empty %}
+            {% for order in orders %}
+                {% set total = 0 %}
+                {% for item in order.items %}
+                    {% set total = total + (item.price * item.quantity) %}
+                {% endfor %}
+                <tr>
+                    <td>{{ order.id }}</td>
+                    <td>{{ order.user.username }}</td>
+                    <td>{{ order.createdAt|date('Y-m-d H:i') }}</td>
+                    <td>{{ order.status|capitalize }}</td>
+                    <td>{{ total|number_format(2) }}</td>
+                    <td>
+                        <a href="{{ path('order_show', {'id': order.id}) }}" class="btn btn-sm btn-info">View</a>
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <a href="{{ path('order_edit', {'id': order.id}) }}" class="btn btn-sm btn-primary">Edit</a>
+                        {% endif %}
+                    </td>
+
+                </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="6" class="text-center">No orders found.</td>
+            </tr>
+        {% endif %}
+    </tbody>
+</table>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ dt.datatable('orderTable', {
+        'pageLength': 10,
+        'searching': false,
+        'lengthChange': false,
+        'autoWidth': false
+    }) }}
+{% endblock %}

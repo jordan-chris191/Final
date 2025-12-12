@@ -46,7 +46,6 @@ class LoginSubscriber implements EventSubscriberInterface
     {
         return [
             LoginSuccessEvent::class => 'onLoginSuccess',
-            LoginFailureEvent::class => 'onLoginFailure',
             LogoutEvent::class => 'onLogout',
         ];
     }

@@ -32,15 +32,34 @@ final class CategoryController extends AbstractController
         return null;
     }
 
+    #[Route('/{id}/show', name: 'app_category_show', methods: ['GET'])]
+public function show(Category $category): Response
+{
+    return $this->render('category/show.html.twig', [
+        'category' => $category,
+    ]);
+}
+
     #[Route(name: 'app_category_index', methods: ['GET'])]
-    public function index(CategoryRepository $categoryRepository): Response
+    public function index(Request $request, CategoryRepository $categoryRepository): Response
     {
         if ($resp = $this->denyStaff()) {
             return $resp;
         }
+             $search = $request->query->get('search');
+
+            if ($search) {
+                $categories = $categoryRepository->createQueryBuilder('c')
+                    ->where('c.name LIKE :search')
+                    ->setParameter('search', '%'.$search.'%')
+                    ->getQuery()
+                    ->getResult();
+            } else {
+                $categories = $categoryRepository->findAll();
+            }
 
         return $this->render('category/index.html.twig', [
-            'categories' => $categoryRepository->findAll(),
+            'categories' => $categories,
         ]);
     }
 

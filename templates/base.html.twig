@@ -2,7 +2,7 @@
 <html>
     <head>
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Welcome!{% endblock %}</title>
+        <title>{% block title %}Admin Dashboard{% endblock %}</title>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
         <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -73,9 +73,33 @@
 
                 <li class="nav-item">
                     <a class="nav-link 
+                        {% if app.request.get('_route') starts with 'admin_order_' %}active{% endif %}" 
+                        href="{{ path('admin_order_list') }}">
+                        <i class="fas fa-shopping-cart"></i> Orders
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link 
                         {% if app.request.get('_route') starts with 'app_activity_' %}active{% endif %}" 
                         href="{{ path('app_activity_log') }}">
                         <i class="fas fa-history"></i> Activity Logs
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link 
+                        {% if app.request.get('_route') starts with 'app_admin_view' %}active{% endif %}" 
+                        href="{{ path('app_admin_view_profile') }}">
+                        <i class="fas fa-user"></i> Profile
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link 
+                        {% if app.request.get('_route') starts with 'app_log_' %}active{% endif %}" 
+                        href="{{ path('app_logout') }}">
+                        <i class="fas fa-sign-out-alt"></i> Logout
                     </a>
                 </li>
             {% endif %}
@@ -87,6 +111,22 @@
                         {% if app.request.get('_route') starts with 'app_product_' %}active{% endif %}" 
                         href="{{ path('app_product_index') }}">
                         <i class="fas fa-utensils"></i> Products
+                    </a>
+                </li>
+                <div></div>
+                <li class="nav-item">
+                    <a class="nav-link 
+                        {% if app.request.get('_route') starts with 'app_staff_view' %}active{% endif %}" 
+                        href="{{ path('app_staff_view_profile') }}">
+                        <i class="fas fa-user"></i> Profile
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link 
+                        {% if app.request.get('_route') starts with 'app_log_' %}active{% endif %}" 
+                        href="{{ path('app_logout') }}">
+                        <i class="fas fa-sign-out-alt"></i> Logout
                     </a>
                 </li>
             {% endif %}
@@ -117,7 +157,7 @@
                 {% endblock %}
             </h1>
 
-                <div class="btn-toolbar mb-2 mb-md-0">
+                {# <div class="btn-toolbar mb-2 mb-md-0">
                     <div class="dropdown">
                         <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" 
                                 id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
@@ -141,7 +181,7 @@
                             </li>
                         </ul>
                     </div>
-                </div>
+                </div> #}
             </div>
 
             {# Flash Messages #}

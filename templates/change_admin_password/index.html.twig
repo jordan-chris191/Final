@@ -53,28 +53,26 @@
 {% block javascripts %}
 {{ parent() }}
 <script>
-    // Password reveal toggle
+document.addEventListener("DOMContentLoaded", () => {
+
     document.querySelectorAll('.toggle-pass-btn').forEach(button => {
         button.addEventListener('click', () => {
-            // Find the closest wrapper for this button
             const wrapper = button.closest('.password-wrapper');
             if (!wrapper) return;
 
-            // Find the input inside the wrapper
             const input = wrapper.querySelector('input');
             if (!input) return;
 
-            // Toggle input type
             if (input.type === 'password') {
                 input.type = 'text';
-                button.querySelector('i').classList.remove('bi-eye');
-                button.querySelector('i').classList.add('bi-eye-slash');
+                button.querySelector('i').classList.replace('bi-eye', 'bi-eye-slash');
             } else {
                 input.type = 'password';
-                button.querySelector('i').classList.remove('bi-eye-slash');
-                button.querySelector('i').classList.add('bi-eye');
+                button.querySelector('i').classList.replace('bi-eye-slash', 'bi-eye');
             }
         });
     });
+
+});
 </script>
 {% endblock %}

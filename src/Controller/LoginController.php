@@ -25,7 +25,10 @@ class LoginController extends AbstractController
             if ($this->isGranted('ROLE_STAFF')) {
                 return $this->redirectToRoute('app_product_index');
             }
+
+            return $this->redirectToRoute('order_shop'); 
         }
+
 
         return $this->render('security/login.html.twig', [
             'last_username' => $lastUsername,
