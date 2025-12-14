@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Order #{{ order.id }}{% endblock %}
+
+{% block admin_content %}
+<div class="container mt-5">
+    <h1 class="mb-4">Order #{{ order.id }} {% if not is_granted('ROLE_STAFF') %}<small class="text-muted">(read-only)</small>{% endif %}</h1>
+
+    <!-- Order Details -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Created At:</strong> {{ order.createdAt|date('d/m/Y H:i A') }}</p>
+                    <p><strong>Updated At:</strong> {{ order.updatedAt|date('d/m/Y H:i A') }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Status:</strong>
+                        {% if order.status == 'Pending' %}
+                            <span class="badge bg-warning text-dark">{{ order.status }}</span>
+                        {% elseif order.status == 'Approved' %}
+                            <span class="badge bg-primary">{{ order.status }}</span>
+                        {% elseif order.status == 'Completed' %}
+                            <span class="badge bg-success">{{ order.status }}</span>
+                        {% elseif order.status == 'Cancelled' %}
+                            <span class="badge bg-danger">{{ order.status }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary">{{ order.status }}</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            {% if is_granted('ROLE_STAFF') and order.status == 'Pending' %}
+                <a href="{{ path('app_orders_edit', {id: order.id}) }}" class="btn btn-primary mt-2">
+                    Edit Status
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Items Table -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Order Items</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                        {% set total = 0 %}
+                    {% for item in order.items %}
+                        {% set subtotal = item.quantity * (item.price is not null ? item.price : item.product.price) %}
+                        {% set total = total + subtotal %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>₱{{ (item.price is not null ? item.price : item.product.price)|number_format(2, '.', ',') }}</td>
+                            <td>₱{{ subtotal|number_format(2, '.', ',') }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center">No items in this order.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="table-secondary">
+                        <th colspan="3" class="text-end">Total:</th>
+                        <th>₱{{ total|number_format(2, '.', ',') }}</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <a href="{{ path('app_orders_index') }}" class="btn btn-secondary mt-4">Back to Orders</a>
+</div>
+{% endblock %}

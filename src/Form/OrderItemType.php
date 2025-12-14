@@ -14,15 +14,21 @@ class OrderItemType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder
+         $builder
             ->add('product', EntityType::class, [
                 'class' => Product::class,
                 'choice_label' => 'name',
-                'disabled' => true, // read-only in edit
+                'placeholder' => 'Select a product',
+                
+                // Add this to include the price in the <option> tag
+                'choice_attr' => function(Product $product) {
+                    return [
+                        'data-price' => $product->getPrice()
+                    ];
+                },
             ])
             ->add('quantity', IntegerType::class, [
                 'attr' => ['min' => 1],
-                'disabled' => true, // read-only in edit
             ]);
     }
 

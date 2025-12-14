@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Order{% endblock %}
+
+{% block admin_page_title %}Create New Order{% endblock %}
+
+{% block admin_content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-cart-plus"></i> Order Information
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-info" role="alert">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Note:</strong> Fill in the order details below. All fields marked with <span class="text-danger">*</span> are required. New orders will be created with <span class="badge bg-warning text-dark">Pending</span> status by default.
+                </div>
+                
+                {{ include('orders/_form.html.twig', {'hide_status': true}) }}
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <a href="{{ path('app_orders_index') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back to list
+            </a>
+            
+            <div class="text-muted">
+                <small><i class="bi bi-calendar"></i> {{ "now"|date('F d, Y') }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    border-radius: 10px;
+}
+
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+    padding: 1.25rem;
+}
+
+.alert {
+    border-left: 4px solid #0dcaf0;
+}
+</style>
+{% endblock %}

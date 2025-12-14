@@ -40,11 +40,7 @@ final class ProductController extends AbstractController
 
             $qb = $productRepository->createQueryBuilder('p');
 
-            // Restrict staff to own products
-            if ($this->isGranted('ROLE_STAFF')) {
-                $qb->andWhere('p.createdBy = :user')
-                ->setParameter('user', $this->getUser());
-            }
+            // (No restriction here) Staff should be able to view all products; ownership checks are enforced on edit/delete actions.
 
             if ($search) {
                 $qb->andWhere('p.name LIKE :search OR p.description LIKE :search')
@@ -71,6 +67,7 @@ final class ProductController extends AbstractController
             return $this->render('product/index.html.twig', [
                 'products' => $products,
                 'categories' => $categories, // pass categories to Twig
+                'showing' => 'all',
             ]);
         }
 
@@ -168,6 +165,21 @@ final class ProductController extends AbstractController
         }
 
         return $this->redirectToRoute('app_product_index');
+    }
+
+    #[Route('/my', name: 'app_product_mine', methods: ['GET'])]
+    public function mine(ProductRepository $productRepository, CategoryRepository $categoryRepository): Response
+    {
+        $user = $this->getUser();
+        $products = $productRepository->findBy(['createdBy' => $user]);
+
+        $categories = $categoryRepository->findAll();
+
+        return $this->render('product/index.html.twig', [
+            'products' => $products,
+            'categories' => $categories,
+            'showing' => 'mine',
+        ]);
     }
 
     #[Route('/{id}', name: 'app_product_show', methods: ['GET'])]

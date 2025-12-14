@@ -39,6 +39,13 @@
     </div>
 </div>
 
+<div class="mb-3">
+    <div class="btn-group" role="group" aria-label="product views">
+        <a href="{{ path('app_product_index') }}" class="btn btn-sm {{ showing is defined and showing == 'all' ? 'btn-primary' : 'btn-outline-secondary' }}">All Products</a>
+        <a href="{{ path('app_product_mine') }}" class="btn btn-sm {{ showing is defined and showing == 'mine' ? 'btn-primary' : 'btn-outline-secondary' }}">My Products</a>
+    </div>
+</div>
+
 
 {% if products is not empty %}
 <div class="row g-4">
@@ -67,15 +74,23 @@
                     {% if product.updatedAt %}
                     <div><small>Updated: {{ product.updatedAt|date('M d, Y') }}</small></div>
                     {% endif %}
+                    <div class="mt-1"><small>Created by: <span class="badge bg-secondary text-white">{{ product.createdBy ? product.createdBy.username : 'System' }}</span></small></div>
                 </div>
                 
-                <div class="product-actions">
-                    <a href="{{ path('app_product_show', {'id': product.id}) }}" class="btn-action btn-view">
-                        <i class="fas fa-eye"></i> View
+                <div class="product-actions d-flex gap-2">
+                    <a href="{{ path('app_product_show', {'id': product.id}) }}" class="btn btn-sm btn-outline-primary" title="View">
+                        <i class="fas fa-eye"></i>
                     </a>
-                    <a href="{{ path('app_product_edit', {'id': product.id}) }}" class="btn-action btn-edit">
-                        <i class="fas fa-edit"></i> Edit
-                    </a>
+
+                    {% if is_granted('ROLE_ADMIN') or (is_granted('ROLE_STAFF') and product.createdBy == app.user) %}
+                        <a href="{{ path('app_product_edit', {'id': product.id}) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                    {% endif %}
+
+                    {% if is_granted('ROLE_ADMIN') or (is_granted('ROLE_STAFF') and product.createdBy == app.user) %}
+                        {{ include('product/_delete_form.html.twig') }}
+                    {% endif %}
                 </div>
             </div>
         </div>
